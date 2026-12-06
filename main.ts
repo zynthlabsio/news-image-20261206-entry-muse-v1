@@ -12,7 +12,7 @@
 // (known reproduction gap #165 — see build log).
 
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,6 +60,9 @@ console.log(`[entry] source OK: ${info.size} bytes, ${width}x${height}, sha256 $
 // --- 3. copy into the output directory make.fun assigned ----------------
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) die("MAKEFUN_OUTPUT_DIR is not set — nothing to copy into");
+// Create the output directory if it does not exist yet: without this the
+// copy below fails outright when the runner hands us a fresh directory.
+mkdirSync(resolve(outDir), { recursive: true });
 const target = join(resolve(outDir), "entry.png");
 copyFileSync(SOURCE, target);
 
